@@ -2,5 +2,5 @@ Welcome to the documentation for the SPC Grafeno project. In this project, you w
 
 Access the pages in the menu on the side or select the links below to navigate to them:
 
-- [Repository Division and Commit Patterns](https://github.com/B1nary-Devs/SPC-Grafeno/wiki/Repository-Division-and-Commit-Patterns)
 - [Documentation of SPC Grafeno](https://github.com/B1nary-Devs/SPC-Grafeno/wiki/Documentation-of-SPC-Grafeno)
+- [Repository Division and Commit Patterns](https://github.com/B1nary-Devs/SPC-Grafeno/wiki/Repository-Division-and-Commit-Patterns)
