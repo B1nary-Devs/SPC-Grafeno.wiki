@@ -324,5 +324,177 @@ porc_estados_active_goods = df.query('kind == "goods" and state == "active"')['s
 Count and percentage of states with the most canceled, finished, and active transactions from the kind goods
 
 
+***
+
+### Count of Services by State
+
+This code snippet counts the number of services by state using the `sigla_estado` column.
+
+```python
+qtd_estado_services = df.query('kind == "services"')['sigla_estado'].value_counts().head()
+```
+
+<table align="center"> 
+  <tr> 
+    <td> 
+      <img src="https://github.com/user-attachments/assets/14068310-34f0-43ba-83ab-99b6538bd597" alt="Imagem" width="500"> 
+    </td> 
+    <td> 
+      <table> 
+        <tr> 
+          <th>State (sigla_estado)</th> 
+          <th>Count</th> 
+        </tr> 
+        <tr> 
+          <td>SP</td> 
+          <td>510</td> 
+        </tr> 
+        <tr> 
+          <td>RJ</td> 
+          <td>84</td> 
+        </tr> 
+        <tr> 
+          <td>PA</td> 
+          <td>20</td> 
+        </tr> 
+        <tr> 
+          <td>SC</td> 
+          <td>16</td> 
+        </tr> 
+        <tr> 
+          <td>PR</td> 
+          <td>9</td> 
+        </tr> 
+      </table> 
+    </td> 
+  </tr> 
+</table>
+
+Count of services by state.
+
+***
 
 
+### Count and Percentage of States with the Most Canceled, Finished, and Active Transactions from the Kind Services
+
+The code below shows the count and percentage of `services` type transactions for each transaction status (canceled, finished, and active).
+
+```python
+qtd_estados_cancelados_services = df.query('kind == "services" and state == "canceled"')['sigla_estado'].value_counts().head()
+porc_estados_canceled_services = df.query('kind == "services" and state == "canceled"')['sigla_estado'].value_counts(normalize=True).head().mul(100).round(2)
+qtd_estados_finished_services = df.query('kind == "services" and state == "finished"')['sigla_estado'].value_counts().head()
+porc_estados_finished_services = df.query('kind == "services" and state == "finished"')['sigla_estado'].value_counts(normalize=True).head().mul(100).round(2)
+qtd_estados_active_services = df.query('kind == "services" and state == "active"')['sigla_estado'].value_counts().head()
+porc_estados_active_services = df.query('kind == "services" and state == "active"')['sigla_estado'].value_counts(normalize=True).head().mul(100).round(2)
+```
+
+<table>
+  <tr>
+    <td align="center">
+      <strong>Cancelados</strong><br>
+      <table>
+        <tr>
+          <th>State (sigla_estado)</th>
+          <th>Canceled Count</th>
+          <th>Canceled Percentage</th>
+        </tr>
+        <tr>
+          <td>SP</td>
+          <td>17</td>
+          <td>100.00%</td>
+        </tr>
+      </table>
+    </td>
+    <td align="center">
+      <strong>Finalizados</strong><br>
+      <table>
+        <tr>
+          <th>State (sigla_estado)</th>
+          <th>Finished Count</th>
+          <th>Finished Percentage</th>
+        </tr>
+        <tr>
+          <td>SP</td>
+          <td>16</td>
+          <td>45.71%</td>
+        </tr>
+        <tr>
+          <td>SC</td>
+          <td>15</td>
+          <td>42.86%</td>
+        </tr>
+        <tr>
+          <td>RJ</td>
+          <td>2</td>
+          <td>5.71%</td>
+        </tr>
+        <tr>
+          <td>MG</td>
+          <td>1</td>
+          <td>2.86%</td>
+        </tr>
+        <tr>
+          <td>GO</td>
+          <td>1</td>
+          <td>2.86%</td>
+        </tr>
+      </table>
+    </td>
+    <td align="center">
+      <strong>Ativos</strong><br>
+      <table>
+        <tr>
+          <th>State (sigla_estado)</th>
+          <th>Active Count</th>
+          <th>Active Percentage</th>
+        </tr>
+        <tr>
+          <td>SP</td>
+          <td>477</td>
+          <td>80.03%</td>
+        </tr>
+        <tr>
+          <td>RJ</td>
+          <td>82</td>
+          <td>13.76%</td>
+        </tr>
+        <tr>
+          <td>PA</td>
+          <td>20</td>
+          <td>3.36%</td>
+        </tr>
+        <tr>
+          <td>PR</td>
+          <td>9</td>
+          <td>1.51%</td>
+        </tr>
+        <tr>
+          <td>AM</td>
+          <td>4</td>
+          <td>0.67%</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center">
+      <strong>Cancelados</strong><br>
+      <img src="https://github.com/user-attachments/assets/04a98867-1591-404e-96c5-820d40859489" alt="Cancelados" width="500">
+    </td>
+    <td align="center">
+      <strong>Finalizados</strong><br>
+      <img src="https://github.com/user-attachments/assets/75994620-7c14-4742-8838-be8475a819b9" alt="Finalizados" width="500">
+    </td>
+    <td align="center">
+      <strong>Ativos</strong><br>
+      <img src="https://github.com/user-attachments/assets/37633db8-2998-459e-82b1-e27293bc3183" alt="Ativos" width="500">
+    </td>
+  </tr>
+</table>
+
+Count and percentage of states with the most canceled, finished, and active transactions from the kind services.
+
+***
