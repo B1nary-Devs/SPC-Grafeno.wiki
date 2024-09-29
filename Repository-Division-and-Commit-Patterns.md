@@ -1,3 +1,20 @@
+# Table of Contents
+
+- [Repository Division](#repository-division)
+  - [SPC - AI Repository](#spc---ai-repository)
+  - [SPC - BACK](#spc---back)
+  - [SPC - Front](#spc---front)
+- [Branches](#branches)
+  - [Merge process](#merge-process)
+  - [Commit pattern](#commit-pattern)
+  - [Commit structure](#commit-structure)
+  - [Branch and tag cleanup](#branch-and-tag-cleanup)
+- [Data modeling](#data-modeling)
+  - [User and Termo](#user-and-termo)
+
+
+***
+
 # Repository Division
 
 ## SPC - AI Repository
@@ -29,7 +46,7 @@ The "main" branch is intended to store all stable and production-ready code for 
 
 Meanwhile, the "dev" branch is used to integrate different task branches, which are created for each new feature or improvement and then closed upon successful completion.
 
-## Branches
+# Branches
 
 ![image](https://github.com/user-attachments/assets/239ea81f-4f75-43cc-92c8-04ac7934a981)
 
@@ -51,9 +68,15 @@ Meanwhile, the "dev" branch is used to integrate different task branches, which 
 
 * Tags are used to mark each Sprint.
 
-## Data modeling
+# Data modeling
 
-### User and Termo
+## User and Termo
 
 ![image](https://github.com/user-attachments/assets/7953f32c-5139-4932-a360-fd0febc4c02d)
 
+
+***
+
+<p align="center">
+    <a href="#table-of-contents">Back to top</a>
+</p>
