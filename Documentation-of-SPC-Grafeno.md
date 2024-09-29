@@ -1,3 +1,20 @@
+# Table of Contents
+
+- [Project Overview](#project-overview)
+- [Data Processing](#data-processing)
+  - [Fraud Detection Algorithm](#fraud-detection-algorithm)
+  - [Correct Month Extraction](#correct-month-extraction)
+- [Exploration and Insights Generation](#exploration-and-insights-generation)
+  - [Count of Goods and Services](#count-of-goods-and-services)
+  - [Count of Goods by State](#count-of-goods-by-state)
+  - [Count and Percentage of States with the Most Canceled, Finished, and Active Transactions from the Kind Goods](#count-and-percentage-of-states-with-the-most-canceled-finished-and-active-transactions-from-the-kind-goods)
+  - [Count of Services by State](#count-of-services-by-state)
+  - [Count and Percentage of States with the Most Canceled, Finished, and Active Transactions from the Kind Services](#count-and-percentage-of-states-with-the-most-canceled-finished-and-active-transactions-from-the-kind-services)
+- [Insights Generated Through Exploratory Data Analysi](#insights-generated-through-exploratory-data-analysis)
+  - [Monthly Transaction Patterns](#monthly-transaction-patterns)
+  - [Dynamics Of Goods vs Services](#dynamics-of-goods-vs-services)
+  - [Geographic Distribution Of Goods](#geographic-distribution-of-goods)
+  - [Opportunities For Business Strategy Adjustments](#opportunities-for-business-strategy-adjustments)
 
 ***
 
@@ -581,4 +598,11 @@ The analysis of goods transactions by state shows that São Paulo (SP) dominates
 The insights collected regarding the status of transactions (active, completed, canceled) are crucial for refining business strategies. These strategies could encompass targeted promotions in months with lower activity to balance transaction flow, as well as investigating the causes of high cancellation rates in specific states.
 
 The findings from this analysis not only illustrate the current state of transactions across different categories and regions but also provide a solid foundation for strategic business decisions. Addressing identified issues, such as high cancellation rates and low transaction volumes in certain periods, could lead to improved performance and profitability. Furthermore, the insights gained could guide future training of machine learning models, further refining fraud detection capabilities and overall data analysis processes.
+
+***
+
+<p align="center">
+    <a href="#table-of-contents">Back to top</a>
+</p>
+
 
