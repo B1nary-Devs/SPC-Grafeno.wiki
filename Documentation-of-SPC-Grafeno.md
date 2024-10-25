@@ -22,14 +22,14 @@
   - [Score Calculation](#Score-Calculation)
   - [Score with Categorized Total Monetary Value](#Score-with-Categorized-Total-Monetary-Value)
   - [Regression Model with Categorized Monetary Value Score](#Regression-Model-with-Categorized-Monetary-Value-Score)
-    - [Conclusion](#Conclusion)
+    - [Conclusion Categorized Monetary Value Score](#Conclusion-Categorized-Monetary-Value-Score)
   - [Score with Normalized Total Monetary Value](#Score-with-Normalized-Total-Monetary-Value)
-    - [Conclusion](#Conclusion)
+    - [Conclusion Normalized Total Monetary Value](#Conclusion-Normalized-Total-Monetary-Value)
   - [Score with Log-Scaled Total Monetary Value](#Score-with-Log-Scaled-Total-Monetary-Value)
     - [Changes to the Log-Scaled Monetary Value Model](#Changes-to-the-Log-Scaled-Monetary-Value-Model) 
-    - [Conclusion](#Conclusion) 
+    - [Conclusion Log-Scaled Total Monetary Value](#Conclusion-Log-Scaled-Total-Monetary-Value) 
   - [Random Forest Predictive Model](#Random-Forest-Predictive-Model) 
-    - [Conclusion](#Conclusion)
+    - [Conclusion Random Forest Predictive Model](#Conclusion-Random-Forest-Predictive-Model)
 ***
 
 
@@ -615,6 +615,7 @@ The findings from this analysis not only illustrate the current state of transac
 
 ***
 
+
 # Algorithm for Predicting Scores
 
 ## Data Analysis
@@ -667,7 +668,6 @@ For each user type, we analyzed the highest value for each trade bill status and
 **Top 1 - Payer Id**
 
 ![alt text]({C6A68368-8FDA-4458-BB24-B5672F007494}.png)
-
 
 **Top 1 - Endorser Id**
 
@@ -800,7 +800,7 @@ print(f'O score previsto para os novos dados é: {predicted_score[0]}')
 
 - The predicted score for the new data was: 11.325
 
-### Conclusion
+### Conclusion Categorized Monetary Value Score
 
 Given the results, we revisited the data analysis and processing, discovering that the use of categorized monetary values resulted in an overly broad interpretation with less precision than desired. As a result, we decided to change the score calculation, as adjusting the calculation weights still did not resolve the issue with using categorized monetary values.
 
@@ -928,7 +928,7 @@ print(f'O score previsto para os novos dados é: {predicted_score[0]}')
 
 The result was unexpectedly high, as a total of 1,000 active bills should not have yielded such a high score.
 
-### Conclusion
+### Conclusion Normalized Total Monetary Value
 
 Given the results, we returned to the data analysis and processing. While normalization proved useful, in cases where the data is close to the mean, the normalized values can fall within a very narrow range, lacking the desired precision. Thus, we decided to adjust the score calculation again, as simply altering the weights was insufficient.
 
@@ -1165,7 +1165,7 @@ print(f'O score previsto para os novos dados é: {predicted_score[0]}')
 ```
 - The predicted score for the new data is: 57.92474082104031
 
-### Conclusion
+### Conclusion Log-Scaled Total Monetary Value
 
 After testing the models, we found that the log-scaled monetary value model best suited our problem. We conducted further tests and analyses to fine-tune the data importance as planned.
 
@@ -1238,9 +1238,6 @@ new_data3 = {
 
 new_data_df = pd.DataFrame([new_data3])
 
-# scaler = StandardScaler()
-# new_df['valor_normalizado'] = scaler.fit_transform(new_df[['valor_normalizado']])
-
 new_data_df['valor_log'] = np.log1p(new_data_df['valor_log'])
 
 # Fazendo a previsão usando o modelo Random Forest
@@ -1250,22 +1247,11 @@ print(f'Previsão do score para os dados fictícios: {predicted_score[0]}')
 ```
 - Predicted score for the test data: 55.65989417019893
 
-### Conclusion
+### Conclusion Random Forest Predictive Model
 
 Analyzing the data from the Random Forest model, we observed slightly higher scores for cases with completed totals and significant monetary values after subtracting cancellations. In cases with higher monetary values but zero cancellations, the scores were lower.
 
 We concluded that the model slightly adjusted the score values, though the difference between the two models wasn't substantial. However, we opted for the Random Forest model as it showed a slight improvement in results, which, for our needs, represents significant progress, particularly if data volume and complexity increase in the future.
-
-
-
-
-
-
-
-
-
-
-
 
 
 <p align="center">
