@@ -1173,7 +1173,7 @@ The tests confirmed that the model produced the expected results. However, we co
 
 ## Random Forest Predictive Model
 
-Since our score calculation is based on multiple (some linear) variables, we analyzed two models: Random Forest and Gradient Boosting Machine (GBM). These models typically capture interactions between different variables well, without the overfitting risk seen with individual decision trees.
+Since our score calculation is based on multiple (some linear) variables, we analyzed two models: Random Forest and Gradient Boosting Machine (GBM). These models typically capture interactions between different variables well, without the overfitting risk seen with regression model.
 
 In our case, we chose Random Forest for its robustness, especially in handling complex data, as it is less prone to overfitting.
 
