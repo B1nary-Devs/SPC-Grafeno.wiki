@@ -15,7 +15,17 @@
   - [Dynamics Of Goods vs Services](#dynamics-of-goods-vs-services)
   - [Geographic Distribution Of Goods](#geographic-distribution-of-goods)
   - [Opportunities For Business Strategy Adjustments](#opportunities-for-business-strategy-adjustments)
-
+- [Algorithm for Predicting Scores](#Algorithm-for-Predicting-Scores)
+  - [Data Analysis](#Data-Analysis)
+  - [Data Processing](#Data-Processing)
+  - [Duplicate Classification Algorithm](#Duplicate-Classification-Algorithm)
+  - [Score Calculation](#Score-Calculation)
+    - [Score with Categorized Total Monetary Value](#Score-with-Categorized-Total-Monetary-Value)
+    - [Regression Model with Categorized Monetary Value Score](#Regression-Model-with-Categorized-Monetary-Value-Score)
+      - [Conclusion]()
+    - [Score with Normalized Total Monetary Value](#Score-with-Normalized-Total-Monetary-Value)
+    - [Conclusion](#Conclusion)
+    - []()
 ***
 
 
@@ -600,6 +610,24 @@ The insights collected regarding the status of transactions (active, completed, 
 The findings from this analysis not only illustrate the current state of transactions across different categories and regions but also provide a solid foundation for strategic business decisions. Addressing identified issues, such as high cancellation rates and low transaction volumes in certain periods, could lead to improved performance and profitability. Furthermore, the insights gained could guide future training of machine learning models, further refining fraud detection capabilities and overall data analysis processes.
 
 ***
+
+# Algorithm for Predicting Scores
+
+## Data Analysis
+For the score algorithm, we decided to implement new data processing, starting with analyzing the CSV file "asset_trade_bills," which contains the columns “payer_id,” “endorser_original_id,” and “participant_id.” We noticed that the columns “payer_id” and “endorser_original_id” were linked to the IDs in the “asset_parts” CSV file, and the “participant_id” column was linked to the IDs in the “participants” CSV file.
+
+We then merged this data into a single CSV file, complemented by joining the data from the "asset_registers" CSV file, also linked by IDs. This resulted in a complete file containing all the trade bill data.
+
+
+
+
+
+
+
+
+
+
+
 
 <p align="center">
     <a href="#table-of-contents">Back to top</a>
