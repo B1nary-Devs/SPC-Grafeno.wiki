@@ -17,7 +17,7 @@
   - [Opportunities For Business Strategy Adjustments](#opportunities-for-business-strategy-adjustments)
 - [Algorithm for Predicting Scores](#Algorithm-for-Predicting-Scores)
   - [Data Analysis](#Data-Analysis)
-  - [Data Processing](#Data-Processing)
+  - [Data Processing score](#Data-Processing-score)
   - [Duplicate Classification Algorithm](#Duplicate-Classification-Algorithm)
   - [Score Calculation](#Score-Calculation)
   - [Score with Categorized Total Monetary Value](#Score-with-Categorized-Total-Monetary-Value)
@@ -623,7 +623,7 @@ For the score algorithm, we decided to implement new data processing, starting w
 
 We then merged this data into a single CSV file, complemented by joining the data from the "asset_registers" CSV file, also linked by IDs. This resulted in a complete file containing all the trade bill data.
 
-## Data Processing
+## Data Processing score
 
 To generate insights on the score, we needed to clean up the data, as there were many columns with unnecessary information and a high number of null values.
 
@@ -667,15 +667,15 @@ For each user type, we analyzed the highest value for each trade bill status and
 
 **Top 1 - Payer Id**
 
-![alt text]({C6A68368-8FDA-4458-BB24-B5672F007494}.png)
+<img width="667" alt="{C6A68368-8FDA-4458-BB24-B5672F007494}" src="https://github.com/user-attachments/assets/c26e4ca2-00dc-4907-8ac8-41d4ab4b91bd">
 
 **Top 1 - Endorser Id**
 
-![alt text]({5380ECBE-3B56-46FA-8FC3-6A2E3A6EC95E}.png)
+<img width="709" alt="{5380ECBE-3B56-46FA-8FC3-6A2E3A6EC95E}" src="https://github.com/user-attachments/assets/b04c6fed-6755-42a7-92d1-5dbb7c168ca1">
 
 However, when analyzing the overall participant grouping, we observed outliers in the data, with some columns showing very high values. As a result, we decided to exclude participant data from our analysis.
 
-![alt text]({3712AE44-CCD4-4ECF-B05A-86CE9038F604}.png)
+<img width="674" alt="{3712AE44-CCD4-4ECF-B05A-86CE9038F604}" src="https://github.com/user-attachments/assets/6fd9e559-61c5-44af-9654-8b4f182f24e7">
 
 After this decision, we removed the top 1 entries for each user type to improve data processing. We renamed the columns for consistency and merged both generated tables into a single file, placing the payer data first, followed by the endorser data.
 
@@ -690,7 +690,7 @@ df_consolidado = pd.concat([df_payer, df_endorser], ignore_index=True)
 
 ```
 
-![alt text]({72011A32-FA83-49F3-8BF9-3F4F3353C1B7}.png)
+<img width="499" alt="{72011A32-FA83-49F3-8BF9-3F4F3353C1B7}" src="https://github.com/user-attachments/assets/0d3e3105-7c14-4010-88fb-03ae757b8743">
 
 ## Score Calculation
 
@@ -738,7 +738,7 @@ df_media_desvio['score_percentage_category'] = (
 )
 ```
 
-![alt text](image.png)
+![image](https://github.com/user-attachments/assets/7ca5de57-4609-4b13-9ed5-37a553b1082a)
 
 ## Regression Model with Categorized Monetary Value Score
 
@@ -779,7 +779,7 @@ R² Score: 0.930747465905371 The R² score represents the proportion of score va
 
 At first glance, the values looked good, so we plotted the feature importance graph. To our surprise, the most important column was "total_canceled," followed by "total_active," while other important variables had little influence on the model.
 
-![alt text](output-1.png)
+![output-1](https://github.com/user-attachments/assets/4e646a56-f391-44a0-821e-e83c0d4c4af0)
 
 Upon further review, we found issues and tested the score generation for this model, arriving at 11.3% for 10,000 finalized trade bills with a value range of 1,000,000 and above, concluding that the model did not fit the development objectives.
 
@@ -818,7 +818,7 @@ scaler = StandardScaler()
 df_media_desvio['valor_normalizado'] = scaler.fit_transform(df_media_desvio[['total_valor']])
 ```
 
-![alt text](image-1.png)
+![image-1](https://github.com/user-attachments/assets/0eb995c9-e388-4041-b09c-5353552c6605)
 
 Using the normalized value, we calculated the score by maintaining the weights, summing the values, and subtracting the total canceled.
 
@@ -838,7 +838,7 @@ df_media_desvio['score_percentage_normalized'] = (
 )
 ```
 
-![alt text](image-2.png)
+![image-2](https://github.com/user-attachments/assets/027998a8-4e07-4309-8cb9-752fd5edcfbc)
 
 
 Initially, the expected results of this new score calculation aligned with our metrics, so we used it to retrain the regression model for analysis of the Mean Squared Error (MSE), R² Score, and Feature Importance chart.
@@ -875,7 +875,7 @@ The ideal scenario for our model was for the importance of the data to be relati
 
 Upon reviewing the graph, it approached the desired importance order but with values still quite far apart.
 
-![alt text](image-3.png)
+![image-3](https://github.com/user-attachments/assets/33389eb4-3a14-4e91-9ba9-94c58986c111)
 
 We tested the new model using finalized = 10,000 and a total value of 500, expecting a high percentage score.
 
@@ -954,7 +954,7 @@ This resulted in the following formula:
 df_media_desvio['valor_log'] = np.log1p(df_media_desvio['total_valor'])
 
 ```
-![alt text](image-4.png)
+![image-4](https://github.com/user-attachments/assets/8f77f744-7034-4479-87a3-46ba9fe16688)
 
 When analyzing the data output, we noticed that the monetary values were regularized, but to verify the correctness of this calculation, we needed to create a formula to use it in generating the score.
 
@@ -981,7 +981,7 @@ df_media_desvio['score_percentage'] = (
 
 For the formula, we applied weights according to the importance of the data for the calculation, then computed the score and percentage for the model to train with data already in percentage format.
 
-![alt text](image-5.png)
+![image-5](https://github.com/user-attachments/assets/8c7673ad-ef26-42c1-805f-d78a6f4ca786)
 
 Initially, the results were within the expected metrics, so we decided to build a model using the data.
 
@@ -1013,7 +1013,7 @@ print(f"R² Score: {r2}")
 - Mean Squared Error (MSE): 0.1443789786187739
 - R² Score: 0.9664541282858784
 
-![alt text](image-6.png)
+![image-6](https://github.com/user-attachments/assets/ce0afa16-1a00-4c0b-8ca3-dac1aa8b302f)
 
 Analyzing the model's performance, we noticed it outperformed previous models. We then plotted the importance chart to check if the column importance was balanced, and to our surprise, the chart appeared as expected, but with an order that suggested adjusting the importance by correctly distributing the weights.
 
@@ -1067,7 +1067,7 @@ print(f'O score previsto para os novos dados é: {predicted_score[0]}')
 
 Now that we've decided on the model to use, we had to adjust the weights in the calculation and analyze the importance chart with new data tests to ensure we were on the right track.
 
-![alt text](image-6.png)
+![image-6](https://github.com/user-attachments/assets/5b79aba6-6ed1-44ae-849f-75eb66f6c7ff)
 
 Reviewing the importance chart from the last model, to reflect the appropriate importance for total completed, monetary value, total active, and total canceled, the following adjustments were necessary:
 
@@ -1088,12 +1088,12 @@ df_media_desvio['score'] = (
 )
 ```
 
-![alt text](image-7.png)
+![image-7](https://github.com/user-attachments/assets/e94c4027-202e-41ac-8bd3-eb454c54e9f7)
 
 - Mean Squared Error (MSE): 0.442883796935913
 - R² Score: 0.9457468760176727
 
-![alt text](image-8.png)
+![image-8](https://github.com/user-attachments/assets/bdfe4e91-bfdc-4395-86f8-ba4c4fe317e5)
 
 Upon reviewing the results, the model didn't score as high as we'd like, but the MSE stayed below 1, and the R² score was not far from 1.
 
@@ -1117,7 +1117,7 @@ The method for finding the weights that best matched the expected metrics was an
 - Mean Squared Error (MSE): 0.9183309249276366
 - R² Score: 0.8853704952027543
 
-![alt text](image-9.png)
+![image-9](https://github.com/user-attachments/assets/f90d1739-0fbf-4d94-bf33-4262719530da)
 
 While the model deviated slightly in MSE and R² results, the column importance matched our expectations, so we decided to test the model with new data.
 
