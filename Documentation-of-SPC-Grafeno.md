@@ -703,12 +703,12 @@ To address this, we adjusted the score calculation by altering the total monetar
 ## Score with Categorized Total Monetary Value
 The first scoring model used a categorized total monetary value field, assigning scores based on value ranges as shown below:
 
-0 to 1.000 = 0.1
-1.000 to 10.000 = 0.2
-10.000 to 50.000 = 0.3
-50.000 to 100.000 = 0.4
-100.000 to 1.000.000 = 0.5
-1.000.000 and above = 0.6
+- 0 to 1.000 = 0.1
+- 1.000 to 10.000 = 0.2
+- 10.000 to 50.000 = 0.3
+- 50.000 to 100.000 = 0.4
+- 100.000 to 1.000.000 = 0.5
+- 1.000.000 and above = 0.6
 
 ```
 # Valor Categorico
