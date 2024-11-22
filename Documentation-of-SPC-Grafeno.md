@@ -1256,13 +1256,13 @@ We concluded that the model slightly adjusted the score values, though the diffe
 
 ***
 
-# Development of Toll Payment Stations Clustering by State with K-Means
+# Development of Payment Clustering by State with K-Means
 
 ## Objective
-A process was developed to cluster toll payment stations based on states using the K-Means algorithm. The goal was to identify patterns and segment payment stations into clusters, allowing visualization of the number of stations in each state. This clustering enables a more detailed analysis of the geographical distribution of stations, facilitating strategic decision-making.
+A process was developed to cluster payment stations based on states using the K-Means algorithm. The goal was to identify patterns and segment payment stations into clusters, allowing visualization of the number of stations in each state. This clustering enables a more detailed analysis of the geographical distribution of stations, facilitating strategic decision-making.
 
 ## Functionality
-The clustering was performed using the K-Means algorithm, which segments data into clusters (groups) based on the characteristics of the toll payment stations, such as the volume of transactions and geographical distribution. Applying this algorithm helps identify groups of states with similar characteristics, providing a deeper understanding of the concentration and organization of the stations.
+The clustering was performed using the K-Means algorithm, which segments data into clusters (groups) based on the characteristics of the payment stations, such as the volume of transactions and geographical distribution. Applying this algorithm helps identify groups of states with similar characteristics, providing a deeper understanding of the concentration and organization of the stations.
 
 The final result is a visualization showing the number of toll payment stations in each state, categorized into clusters. This clustering facilitates the analysis of regions with similar behaviors and provides detailed insights for resource optimization and expansion strategies.
 
