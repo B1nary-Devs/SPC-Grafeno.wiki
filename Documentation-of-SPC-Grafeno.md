@@ -1254,8 +1254,417 @@ Analyzing the data from the Random Forest model, we observed slightly higher sco
 We concluded that the model slightly adjusted the score values, though the difference between the two models wasn't substantial. However, we opted for the Random Forest model as it showed a slight improvement in results, which, for our needs, represents significant progress, particularly if data volume and complexity increase in the future.
 
 
+***
+
+# Development of Toll Payment Stations Clustering by State with K-Means
+
+## Objective
+A process was developed to cluster toll payment stations based on states using the K-Means algorithm. The goal was to identify patterns and segment payment stations into clusters, allowing visualization of the number of stations in each state. This clustering enables a more detailed analysis of the geographical distribution of stations, facilitating strategic decision-making.
+
+## Functionality
+The clustering was performed using the K-Means algorithm, which segments data into clusters (groups) based on the characteristics of the toll payment stations, such as the volume of transactions and geographical distribution. Applying this algorithm helps identify groups of states with similar characteristics, providing a deeper understanding of the concentration and organization of the stations.
+
+The final result is a visualization showing the number of toll payment stations in each state, categorized into clusters. This clustering facilitates the analysis of regions with similar behaviors and provides detailed insights for resource optimization and expansion strategies.
+
+---
+
+## Benefits of Choosing K-Means
+
+### 1. Simplicity and Efficiency
+K-Means is one of the simplest and most efficient clustering algorithms, making it easy to implement and understand. Its ability to handle large volumes of data makes it ideal for quickly and effectively clustering toll payment stations without requiring excessive computational resources.
+
+### 2. Scalability
+K-Means is highly scalable, enabling its use with datasets of varying sizes. Given that the number of toll payment stations can be significant, K-Means' scalability ensures the algorithm can process large amounts of data without compromising performance.
+
+### 3. Identification of Geographic and Operational Patterns
+The main advantage of K-Means over other clustering algorithms is its ability to identify geographic and operational patterns in large datasets. It is effective in segmenting states based on common characteristics, such as transaction volume or geographic proximity, making it easier to understand regional dynamics.
+
+### 4. Easy Interpretation and Visualization
+Since K-Means produces clearly defined clusters, it facilitates the visualization and interpretation of grouped data. For toll payment stations, this means that groups of states with similar behaviors can be quickly identified, simplifying analysis and generating practical insights.
+
+### 5. Flexibility in Defining the Number of Clusters
+K-Means allows adjusting the number of clusters (K) according to project needs, offering flexibility in the analysis. For toll payment stations, the number of clusters can be determined based on the desired granularity for segmenting stations, enabling precise adaptation to analysis objectives.
+
+### 6. Fast Computation
+K-Means is a fast algorithm, which is essential for analyzing large data volumes. This speed allows quick adjustments to clusters, enabling exploration of different grouping configurations and fine-tuning them based on the obtained results.
+
+---
+
+
+# Implementation of State Grouping with K-Means
+
+## Introduction
+This document describes the process of data analysis and clustering using the K-Means algorithm. The goal is to segment Brazilian states based on their geographic characteristics and the number of duplicates, using interactive visualizations and exploratory analyses to help understand patterns in the data.
+
+
+## Code Details
+
+### 1. Importing Libraries
+```python
+import pandas as pd
+import numpy as np
+import folium
+import plotly.express as px
+import matplotlib.pyplot as plt
+import matplotlib.colors
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from folium.plugins import MarkerCluster
+from kneed import KneeLocator
+```
+
+### 2. Loading the Data
+```python
+df = pd.read_csv('data/estado_lat_lon_duplicatas.csv')
+```
+Loads a CSV file containing state data, geographic coordinates (latitude and longitude), and the total number of duplicates.
+
+### 3. Handling Null Values
+```python
+if df.isnull().values.any():
+    print("Tratando valores nulos...")
+    df = df.dropna()
+```
+Checks for null values in the dataframe and removes them using dropna(). This is important as it eliminates inconsistent data that could affect the quality of the analysis.
+
+### 4. Normalizing Variables
+```python
+scaler = StandardScaler()
+df_scaled = scaler.fit_transform(df[['latitude', 'longitude', 'total_duplicatas']])
+```
+Normalizes the values so that all variables have the same scale. This is crucial to prevent variables with larger magnitudes (like total_duplicatas) from unduly influencing the model's result.
+
+### 5. Determining the Optimal Number of Clusters
+```python
+def calculate_wcss(data):
+    wcss = []
+    for k in range(1, 11):
+        kmeans = KMeans(n_clusters=k, random_state=42)
+        kmeans.fit(data)
+        wcss.append(kmeans.inertia_)
+    return wcss
+
+def optimal_number_of_clusters(wcss):
+    knee = KneeLocator(range(1, len(wcss) + 1), wcss, curve="convex", direction="decreasing")
+    return knee.knee
+
+inertia = calculate_wcss(df_scaled)
+
+plt.figure(figsize=(8, 6))
+plt.plot(range(1, 11), inertia, marker='o', linestyle='--')
+plt.title('Método do Cotovelo')
+plt.xlabel('Número de Clusters (k)')
+plt.ylabel('Inércia')
+plt.show()
+
+n_clusters = optimal_number_of_clusters(inertia)
+print(f"Número ótimo de clusters: {n_clusters}")
+```
+The code implements the  <b> Elbow Method </b> to calculate the inertia for different values of k and identifies the point where inertia reduction stabilizes. 
+<b> KneeLocator: </b> Automates the process of selecting the optimal number of clusters. <br>
+This implementation is important because it helps determine the ideal number of clusters. <br>
+
+![image](https://github.com/user-attachments/assets/1e5806d9-b138-4111-8a5b-b8dddce3f94f)
+
+<br>
+The graph above presents the result of the Elbow Method, with the optimal number of clusters being: <b> 4 </b>
+
+### 6. Applying K-Means
+```python
+kmeans = KMeans(n_clusters=n_clusters, random_state=42)
+df['Cluster'] = kmeans.fit_predict(df_scaled)
+
+print(df[['sigla_estado', 'Cluster']])
+```
+Applies the K-Means algorithm to the normalized data and assigns a cluster label to each state. This is important as it identifies groups of states with similar characteristics.
+
+| Sigla Estado | Cluster |
+|--------------|---------|
+| AL           | 3       |
+| AM           | 2       |
+| AP           | 2       |
+| BA           | 3       |
+| CE           | 3       |
+| ES           | 0       |
+| GO           | 0       |
+| MA           | 3       |
+| MG           | 0       |
+| MS           | 0       |
+| MT           | 2       |
+| PA           | 2       |
+| PB           | 3       |
+| PE           | 3       |
+| PI           | 3       |
+| PR           | 0       |
+| RJ           | 0       |
+| RN           | 3       |
+| RS           | 0       |
+| SC           | 0       |
+| SE           | 3       |
+| SP           | 1       |
+| TO           | 2       |
+
+### 7. Saving and Visualizing Grouped Data
+```python
+novo_arquivo_csv = 'data/estado_clusters.csv'
+df.to_csv(novo_arquivo_csv, index=False)
+
+df = pd.read_csv('data/estado_clusters.csv')
+df.head(27)
+```
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sigla_estado</th>
+      <th>total_duplicatas</th>
+      <th>latitude</th>
+      <th>longitude</th>
+      <th>Cluster</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>AL</td>
+      <td>102</td>
+      <td>-9.6445</td>
+      <td>-35.7378</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>AM</td>
+      <td>57</td>
+      <td>-3.0986</td>
+      <td>-60.0219</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>AP</td>
+      <td>4</td>
+      <td>-1.4478</td>
+      <td>-51.7731</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>BA</td>
+      <td>1323</td>
+      <td>-12.9714</td>
+      <td>-38.5014</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>CE</td>
+      <td>5602</td>
+      <td>-3.7197</td>
+      <td>-38.5389</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>ES</td>
+      <td>203</td>
+      <td>-19.1953</td>
+      <td>-40.2927</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>GO</td>
+      <td>102</td>
+      <td>-16.6749</td>
+      <td>-49.2455</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>MA</td>
+      <td>6</td>
+      <td>-5.4483</td>
+      <td>-44.2948</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>MG</td>
+      <td>4006</td>
+      <td>-19.9167</td>
+      <td>-43.9333</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>MS</td>
+      <td>34</td>
+      <td>-20.9037</td>
+      <td>-54.9081</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>MT</td>
+      <td>4</td>
+      <td>-12.5755</td>
+      <td>-55.7081</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>PA</td>
+      <td>30</td>
+      <td>-2.8278</td>
+      <td>-53.2193</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>PB</td>
+      <td>214</td>
+      <td>-6.8825</td>
+      <td>-35.2042</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>PE</td>
+      <td>2817</td>
+      <td>-8.0543</td>
+      <td>-35.2042</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>PI</td>
+      <td>276</td>
+      <td>-5.0901</td>
+      <td>-42.8153</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>PR</td>
+      <td>624</td>
+      <td>-25.4278</td>
+      <td>-51.9253</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>RJ</td>
+      <td>808</td>
+      <td>-22.9083</td>
+      <td>-43.1828</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>RN</td>
+      <td>273</td>
+      <td>-5.8142</td>
+      <td>-35.2042</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>RS</td>
+      <td>312</td>
+      <td>-30.0333</td>
+      <td>-51.2167</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>SC</td>
+      <td>1298</td>
+      <td>-27.5950</td>
+      <td>-48.5490</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>SE</td>
+      <td>1630</td>
+      <td>-10.8925</td>
+      <td>-37.0833</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>21</th>
+      <td>SP</td>
+      <td>158240</td>
+      <td>-23.5505</td>
+      <td>-46.6333</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>22</th>
+      <td>TO</td>
+      <td>43</td>
+      <td>-9.5378</td>
+      <td>-48.3328</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+The clustering result is saved in a CSV file and the processed data is loaded for verification and analysis. By loading the data, we ensure the consistency of the results before moving forward.
+
+### 8. Logarithmic Transformation of Duplicates
+```python
+df['log_total_duplicatas'] = np.log(df['total_duplicatas'] + 1)
+```
+A logarithmic transformation is applied to reduce the influence of extreme values. This improves the interpretation and visualization of the data.
+
+### 9. Creation of Interactive Map
+```python
+m = folium.Map(location=[-14.235, -51.925], zoom_start=4)
+marker_cluster = MarkerCluster().add_to(m)
+
+for idx, row in df.iterrows():
+    folium.CircleMarker(
+        location=[row['latitude'], row['longitude']],
+        radius=row['log_total_duplicatas'],
+        color='blue',
+        fill=True,
+        fill_opacity=0.7,
+    ).add_to(marker_cluster)
+```
+
+https://github.com/user-attachments/assets/260d5835-9d7c-4236-a14b-6a08d94be275
+
+We created an interactive map with markers representing states and information about duplicates. This way, we have an intuitive and interactive geographical visualization.
+
+
+
+
+
+---
+
+## Insights Generated
+
+### 1. Geographical Distribution of Toll Payment Stations
+The K-Means algorithm enables a clear visualization of regions with higher or lower concentrations of toll payment stations. Cluster analysis can reveal geographic areas with high or low station density, helping identify opportunities to expand services or optimize existing coverage.
+
+### 2. Correlation with Transaction Volume
+Segmenting states into clusters can be correlated with the volume of transactions generated or processed in each region. This helps identify which states or groups of states have higher demand, optimizing resource allocation in areas with the greatest need.
+
+### 3. Regional Operational Efficiency
+Clustering can also reveal efficiency patterns in payment processes across different states. It is possible to identify clusters of states with higher or lower efficiency, highlighting areas needing operational or technological improvements.
+
+### 4. Analysis of Expansion or Reduction Trends
+By analyzing clusters over time, trends in the growth or reduction of toll payment stations in different states can be identified. This provides insights into how the market is expanding or contracting and can be used to adjust marketing and expansion strategies.
+
+### 5. Market Segmentation for Strategies
+With clustering, the market can be segmented more effectively, identifying groups of states with similar behaviors. This enables the creation of more targeted and personalized marketing and sales strategies for different regions, improving campaign effectiveness.
+
+
+
 <p align="center">
     <a href="#table-of-contents">Back to top</a>
 </p>
-
-
