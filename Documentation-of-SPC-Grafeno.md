@@ -36,6 +36,36 @@
   - [Duplicate Total Forecast Algorithm](#Duplicate-Total-Forecast-Algorithm)
   - [Forecast with New ARIMA Value](#Forecast-with-New-ARIMA-Value)
   - [Conclusion Previson](#Conclusion-Previson)
+- [Development of Payment Clustering by State with K-Means](#development-of-payment-clustering-by-state-with-k-means)
+  - [Objective](#objective)
+  - [Functionality](#functionality)
+- [Benefits of Choosing K-Means](#benefits-of-choosing-k-means)
+  - [1. Simplicity and Efficiency](#1-simplicity-and-efficiency)
+  - [2. Scalability](#2-scalability)
+  - [3. Identification of Geographic and Operational Patterns](#3-identification-of-geographic-and-operational-patterns)
+  - [4. Easy Interpretation and Visualization](#4-easy-interpretation-and-visualization)
+  - [5. Flexibility in Defining the Number of Clusters](#5-flexibility-in-defining-the-number-of-clusters)
+  - [6. Fast Computation](#6-fast-computation)
+- [Implementation of State Grouping with K-Means](#implementation-of-state-grouping-with-k-means)
+  - [Introduction](#introduction)
+  - [Code Details](#code-details)
+    - [1. Importing Libraries](#1-importing-libraries)
+    - [2. Loading the Data](#2-loading-the-data)
+    - [3. Handling Null Values](#3-handling-null-values)
+    - [4. Normalizing Variables](#4-normalizing-variables)
+    - [5. Determining the Optimal Number of Clusters](#5-determining-the-optimal-number-of-clusters)
+    - [6. Applying K-Means](#6-applying-k-means)
+    - [7. Saving and Visualizing Grouped Data](#7-saving-and-visualizing-grouped-data)
+    - [8. Logarithmic Transformation of Duplicates](#8-logarithmic-transformation-of-duplicates)
+    - [9. Creation of Interactive Map](#9-creation-of-interactive-map)
+    - [10. 3D Chart](#10-3d-chart)
+  - [Insights Generated](#insights-generated)
+    - [Geographical Distribution of Toll Payment Stations](#1-geographical-distribution-of-toll-payment-stations)
+    - [Correlation with Transaction Volume](#2-correlation-with-transaction-volume)
+    - [Regional Operational Efficiency](#3-regional-operational-efficiency)
+    - [Analysis of Expansion or Reduction Trends](#4*analysis-of-expansion-or-reduction-trends)
+    - [Market Segmentation for Strategies](#5-market-segmentation-for-strategies)
+- [Analysis of possible fraud through the historical average of previous values.](#analysis-of-possible-fraud-through-historical-average-of-previous-values)
 ***
 
 
@@ -1262,6 +1292,129 @@ We concluded that the model slightly adjusted the score values, though the diffe
 
 ***
 
+## Duplicate Forecast Algorithm
+
+### Duplicate Analysis
+
+For the algorithm to forecast the total number of duplicates in the months following the current month, we decided to process the data in a way that allows us to sum all duplicates, whether their status is canceled, active, or finalized. This will enable reconciliation and comparison between the forecasted data and the received data.
+
+## Duplicate Data Processing
+
+To calculate the total number of duplicates, we needed to process the dates on which the duplicates were created. This allowed us to extract the month and year of each duplicate's creation and group them by month and year.
+
+```
+df['created_at'] = pd.to_datetime(df['created_at'])
+
+# Extrai o mês da coluna de datas
+df['mes_referencia'] = df['created_at'].dt.month
+# Extrai o ano da coluna de datas
+df['ano_referencia'] = df['created_at'].dt.year
+
+# Agora podemos agrupar por mês e período (antes ou após o dia 15) e contar os registros (total_registros)
+df_mensal = df.groupby(['mes_referencia', 'ano_referencia']).agg(
+    total_registros=('id_x', 'size')
+).reset_index()
+
+df_anual = df_mensal[df_mensal['ano_referencia'] == 2024]
+
+display(df_anual) 
+
+```
+With this processing, we generated the following result:
+
+![image](https://github.com/user-attachments/assets/8358cfe5-3585-40e8-ad04-e12c7964707d)
+
+### Duplicate Total Forecast Algorithm
+
+After processing the dates and grouping the number of duplicates by month and year, we gained insights into how to make this forecast. For this analysis, we decided to use the ARIMA model due to its practicality, ability to handle small datasets, and faster implementation.
+
+To improve the precision of the ARIMA model, we conducted analyses with specific hyperparameters. For this, we used auto_arima, a function that generates the best values for the parameters P, D, and Q.
+
+```
+# Ajustando o modelo ARIMA com auto_arima
+model = auto_arima(df_mensal['total_registros'], 
+                   start_p=0, start_q=0, 
+                   max_p=10, max_q=10, max_order=10, 
+                   test='adf', 
+                   stepwise=True, 
+                   trace=True, 
+                   seasonal=False)
+
+# Resumo do modelo ajustado
+print(model.summary())
+```
+After running auto_arima, the result was ARIMA(1,2,1):
+
+![image-1](https://github.com/user-attachments/assets/cde10dcf-5edd-4efa-bc84-77350ff51f83)
+
+With this P, D, and Q configuration, we decided to continue to see the forecasted results:
+
+```
+modelo = ARIMA(df_anual['total_registros'], order=(1,2,1))
+model_fit = modelo.fit()
+
+#Previsão do proximo mes
+forecast = model_fit.forecast(steps=2)
+forecast_df = pd.DataFrame({'predicted': forecast})
+
+
+forecast_df = forecast_df.astype(int)
+display(forecast_df)
+```
+We generated the following two forecasts:
+
+![image-2](https://github.com/user-attachments/assets/a4cb9534-27ec-40b1-80be-7760bb65cbec)
+
+We analyzed the forecasted data and noticed it was slightly higher than expected. To better understand, we plotted the results. While they were close to expectations, the results were not as satisfactory as anticipated.
+
+![image-3](https://github.com/user-attachments/assets/070c727e-1da8-4bcf-9ad8-497762e8283e)
+
+To refine the analysis, we excluded the last two months and reran the forecast. The ARIMA model produced the following result:
+
+![image-4](https://github.com/user-attachments/assets/5a783b33-e07e-4675-b4db-9bd83724330c)
+
+![image-7](https://github.com/user-attachments/assets/aceecc6d-fc5e-4c7c-a04d-095524aaf31a)
+
+Based on this, we discarded this value for the model.
+
+### Forecast with New ARIMA Value
+
+After observing that the previous model was far off the mark, we decided to test different values for ARIMA to produce a forecast closer to the average. By excluding the last two months, we achieved an acceptable forecast.
+
+We arrived at the current ARIMA value used: ARIMA(1,1,0). This value was determined through multiple parameter tests. The forecast for the two months following the current month was:
+
+```
+modelo = ARIMA(df_anual['total_registros'], order=(1,1,0))
+model_fit = modelo.fit()
+
+#Previsão do proximo mes
+forecast = model_fit.forecast(steps=2)
+
+forecast_df = pd.DataFrame({'predicted': forecast})
+
+
+forecast_df = forecast_df.astype(int)
+display(forecast_df)
+```
+![image-5](https://github.com/user-attachments/assets/36739150-5a4f-44b3-8164-93489dd130c3)
+
+Initially, the value was slightly below expectations, but when plotted, it was closer to the curve than anticipated:
+
+![image-6](https://github.com/user-attachments/assets/da68f291-7019-4279-87c9-1d8e7a1646a8)
+
+As before, we excluded the last two months to refine the model's forecast accuracy. While the predicted months were slightly below expectations, the results after the exclusion aligned closely with expectations. This was the only model that did not return absurd or negative values.
+
+![image-8](https://github.com/user-attachments/assets/dbe4d609-8aec-4831-a34d-aa0dc0a521d0)
+
+![image-9](https://github.com/user-attachments/assets/6164de0a-eae0-4d07-bdb7-f8add8932859)
+
+### Conclusion Previson
+
+Through new tests with the ARIMA model, we found that the value generated by auto_arima was unsuitable for our project. The newly identified value (ARIMA(1,1,0)) met expectations. Thus, we decided to use it to forecast the upcoming months. By processing the CSV data with the duplicates, the system will group them by month and year and generate forecasts. This ensures the model achieves the intended goal.
+
+
+***
+
 # Development of Payment Clustering by State with K-Means
 
 ## Objective
@@ -1646,8 +1799,19 @@ https://github.com/user-attachments/assets/260d5835-9d7c-4236-a14b-6a08d94be275
 
 We created an interactive map with markers representing states and information about duplicates. This way, we have an intuitive and interactive geographical visualization.
 
+### 10. 3D Chart
+
+```python
+fig = px.scatter_3d(df, x='latitude', y='longitude', z='total_duplicatas', color='Cluster', 
+                    title="Distribuição de Duplicatas por Estado", 
+                    labels={'latitude': 'Latitude', 'longitude': 'Longitude', 'total_duplicatas': 'Total de Duplicatas'})
+fig.show()
+```
+
+https://github.com/user-attachments/assets/c430c452-5e6f-4301-b7c4-7db9f1003b1a
 
 
+The code snippet above creates an interactive 3D chart using the Plotly library to visualize the distribution of duplicates by state, considering the dimensions of latitude, longitude, and the total number of duplicates. The goal is to intuitively identify patterns or clusters in the data.
 
 
 ---
@@ -1671,125 +1835,59 @@ With clustering, the market can be segmented more effectively, identifying group
 
 ***
 
-## Duplicate Forecast Algorithm
+# Analysis of Possible Fraud through Historical Average of Previous Values
 
-### Duplicate Analysis
+The purpose of this algorithm is to check the past average value of each document belonging to the client with the same document. Thus creating an average with a 20% margin of higher or lower value.
 
-For the algorithm to forecast the total number of duplicates in the months following the current month, we decided to process the data in a way that allows us to sum all duplicates, whether their status is canceled, active, or finalized. This will enable reconciliation and comparison between the forecasted data and the received data.
+If the value deviates from the usual pattern, a Boolean flag will be inserted, indicating possible fraud.
 
-## Duplicate Data Processing
+The first step is to check if there is already a value registered in the unstructured database and save these values for future use.
 
-To calculate the total number of duplicates, we needed to process the dates on which the duplicates were created. This allowed us to extract the month and year of each duplicate's creation and group them by month and year.
+   ```python
+   duplicatas_sacado = [
+       s.get('cessionaria_sacado_duplicadas_valor')
+       for cessionaria in assignee_collection.find({})
+       for s in cessionaria.get('cessionaria_sacado', [])
+       if s.get('cessionaria_sacado_cnpj') == cessionaria_sacado_cnpj
+   ]
+   duplicatas_sacado = [value for value in duplicatas_sacado if isinstance(value, (int, float))]
+ ```
 
+Then the average is calculated with a variation of 20%
+
+```python
+is_fraud = False
+if duplicatas_sacado:
+    average_values = sum(duplicatas_sacado) / len(duplicatas_sacado)
+    lower_limit = average_values * 0.8
+    upper_limit = average_values * 1.2
+    is_fraud = not (lower_limit <= duplicates_value <= upper_limit)
+ ```
+
+At the same time as the average is calculated, it is checked whether the value deviates from the usual pattern and, if so, a flag is set.
+
+Then a dictionary is created taking into account the boolean value that has just been defined
+
+```python
+# Cria o dicionário do sacado
+    sacado_data = {
+        'cessionaria_sacado_id': sacado['cessionaria_sacado_id'],
+        'cessionaria_sacado_cnpj': str(sacado['cessionaria_sacado_cnpj']),
+        'cessionaria_sacado_score': sacado['cessionaria_sacado_score'],
+        'cessionaria_sacado_duplicadas_data_inicial': duplicada_data_inicial,
+        'cessionaria_sacado_duplicadas_data_final': duplicada_data_final,
+        'cessionaria_sacado_duplicata_status': sacado['cessionaria_sacado_duplicata_status'],
+        'cessionaria_sacado_nome': sacado['cessionaria_sacado_nome'],
+        'cessionaria_sacado_contato': sacado.get('cessionaria_sacado_contato'),
+        'cessionaria_sacado_email': sacado.get('cessionaria_sacado_email'),
+        'cessionaria_sacado_data_pagamento': data_pagamento,
+        'cessionaria_sacado_duplicadas_valor': sacado['cessionaria_sacado_duplicadas_valor'],
+        'cessionaria_sacado_chance_fraude': is_fraude
+        }
 ```
-df['created_at'] = pd.to_datetime(df['created_at'])
 
-# Extrai o mês da coluna de datas
-df['mes_referencia'] = df['created_at'].dt.month
-# Extrai o ano da coluna de datas
-df['ano_referencia'] = df['created_at'].dt.year
+***
 
-# Agora podemos agrupar por mês e período (antes ou após o dia 15) e contar os registros (total_registros)
-df_mensal = df.groupby(['mes_referencia', 'ano_referencia']).agg(
-    total_registros=('id_x', 'size')
-).reset_index()
-
-df_anual = df_mensal[df_mensal['ano_referencia'] == 2024]
-
-display(df_anual) 
-
-```
-With this processing, we generated the following result:
-
-![image](https://github.com/user-attachments/assets/8358cfe5-3585-40e8-ad04-e12c7964707d)
-
-### Duplicate Total Forecast Algorithm
-
-After processing the dates and grouping the number of duplicates by month and year, we gained insights into how to make this forecast. For this analysis, we decided to use the ARIMA model due to its practicality, ability to handle small datasets, and faster implementation.
-
-To improve the precision of the ARIMA model, we conducted analyses with specific hyperparameters. For this, we used auto_arima, a function that generates the best values for the parameters P, D, and Q.
-
-```
-# Ajustando o modelo ARIMA com auto_arima
-model = auto_arima(df_mensal['total_registros'], 
-                   start_p=0, start_q=0, 
-                   max_p=10, max_q=10, max_order=10, 
-                   test='adf', 
-                   stepwise=True, 
-                   trace=True, 
-                   seasonal=False)
-
-# Resumo do modelo ajustado
-print(model.summary())
-```
-After running auto_arima, the result was ARIMA(1,2,1):
-
-![image-1](https://github.com/user-attachments/assets/cde10dcf-5edd-4efa-bc84-77350ff51f83)
-
-With this P, D, and Q configuration, we decided to continue to see the forecasted results:
-
-```
-modelo = ARIMA(df_anual['total_registros'], order=(1,2,1))
-model_fit = modelo.fit()
-
-#Previsão do proximo mes
-forecast = model_fit.forecast(steps=2)
-forecast_df = pd.DataFrame({'predicted': forecast})
-
-
-forecast_df = forecast_df.astype(int)
-display(forecast_df)
-```
-We generated the following two forecasts:
-
-![image-2](https://github.com/user-attachments/assets/a4cb9534-27ec-40b1-80be-7760bb65cbec)
-
-We analyzed the forecasted data and noticed it was slightly higher than expected. To better understand, we plotted the results. While they were close to expectations, the results were not as satisfactory as anticipated.
-
-![image-3](https://github.com/user-attachments/assets/070c727e-1da8-4bcf-9ad8-497762e8283e)
-
-To refine the analysis, we excluded the last two months and reran the forecast. The ARIMA model produced the following result:
-
-![image-4](https://github.com/user-attachments/assets/5a783b33-e07e-4675-b4db-9bd83724330c)
-
-![image-7](https://github.com/user-attachments/assets/aceecc6d-fc5e-4c7c-a04d-095524aaf31a)
-
-Based on this, we discarded this value for the model.
-
-### Forecast with New ARIMA Value
-
-After observing that the previous model was far off the mark, we decided to test different values for ARIMA to produce a forecast closer to the average. By excluding the last two months, we achieved an acceptable forecast.
-
-We arrived at the current ARIMA value used: ARIMA(1,1,0). This value was determined through multiple parameter tests. The forecast for the two months following the current month was:
-
-```
-modelo = ARIMA(df_anual['total_registros'], order=(1,1,0))
-model_fit = modelo.fit()
-
-#Previsão do proximo mes
-forecast = model_fit.forecast(steps=2)
-
-forecast_df = pd.DataFrame({'predicted': forecast})
-
-
-forecast_df = forecast_df.astype(int)
-display(forecast_df)
-```
-![image-5](https://github.com/user-attachments/assets/36739150-5a4f-44b3-8164-93489dd130c3)
-
-Initially, the value was slightly below expectations, but when plotted, it was closer to the curve than anticipated:
-
-![image-6](https://github.com/user-attachments/assets/da68f291-7019-4279-87c9-1d8e7a1646a8)
-
-As before, we excluded the last two months to refine the model's forecast accuracy. While the predicted months were slightly below expectations, the results after the exclusion aligned closely with expectations. This was the only model that did not return absurd or negative values.
-
-![image-8](https://github.com/user-attachments/assets/dbe4d609-8aec-4831-a34d-aa0dc0a521d0)
-
-![image-9](https://github.com/user-attachments/assets/6164de0a-eae0-4d07-bdb7-f8add8932859)
-
-### Conclusion Previson
-
-Through new tests with the ARIMA model, we found that the value generated by auto_arima was unsuitable for our project. The newly identified value (ARIMA(1,1,0)) met expectations. Thus, we decided to use it to forecast the upcoming months. By processing the CSV data with the duplicates, the system will group them by month and year and generate forecasts. This ensures the model achieves the intended goal.
 
 <p align="center">
     <a href="#table-of-contents">Back to top</a>
